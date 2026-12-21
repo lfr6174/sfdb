@@ -1,7 +1,6 @@
 # Production dependencies.
-# Edit this file, then run:
-#   pip-compile requirements/prod.in -o requirements/prod.txt
-# to regenerate the pinned lockfile.
+# Edit this file, then regenerate the pinned lockfiles (from backend/):
+#   powershell -ExecutionPolicy Bypass -File scripts\compile-requirements.ps1
 
 -r base.in
 gunicorn

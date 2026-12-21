@@ -1,0 +1,9 @@
+# Editor defaults (read by Prettier and by editors with EditorConfig support).
+# Line endings are also enforced by .gitattributes; this keeps new files LF
+# from the moment they are created.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
