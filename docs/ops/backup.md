@@ -60,6 +60,18 @@ Cloudflare R2 的免費方案提供 10 GB 儲存容量，而且也不收取 Egre
 
 # 還原演練
 1. 安裝工具解密以及資料庫客戶端工具
+
+  Windows（PowerShell）：
+  ```powershell
+  winget install FiloSottile.age
+  winget install Rclone.Rclone   # 僅「還原流程」需要；手動下載可略過
+  winget install PostgreSQL.PostgreSQL.18
+  ```
+  PostgreSQL 安裝程式可只勾選 **Command Line Tools**；裝完把
+  `C:\Program Files\PostgreSQL\18\bin` 加入 PATH 才找得到 `pg_restore`。
+  `pg_restore` 的主版本需 >= Railway Postgres 版本（目前 18）。
+
+  Linux（Debian/Ubuntu）：
   ```bash
   sudo apt install age
   sudo apt install postgresql-common
