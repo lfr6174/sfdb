@@ -3,10 +3,6 @@
 // Real users still get a fully working SPA shell — only <head> differs.
 //
 // Routing: vercel.json rewrites /works/:id (etc.) to /api/render?type=work&key=:id
-//
-// TODO: tighten CSP connect-src in vercel.json from `https:` to the actual API
-// domain once it's confirmed stable. vercel.json doesn't support env var
-// interpolation in header values, so it must be hardcoded there.
 
 export const config = { runtime: 'edge' }
 
@@ -52,12 +48,17 @@ export default async function handler(req: Request): Promise<Response> {
 
   const apiBase = (process.env.API_BASE_URL ?? '').replace(/\/$/, '')
 
+  let status = 200
+  // Until the title is filled in, cache the shell only briefly.
+  let cacheControl = 's-maxage=60'
+
   // If we can't resolve the route or the API, just return the default shell.
   if (config && key && apiBase) {
     try {
       const res = await fetch(`${apiBase}/${config.path}/${encodeURIComponent(key)}/`, {
         headers: { Accept: 'application/json' },
       })
+      if (res.status === 404) status = 404
       if (res.ok) {
         const data = (await res.json()) as Record<string, unknown>
         const rawTitle = String(data[config.titleField] ?? '').trim()
@@ -89,6 +90,9 @@ export default async function handler(req: Request): Promise<Response> {
           // Use a function to avoid JS treating $& / $` / $' in og as special
           // replacement tokens if the title or description happens to contain $.
           html = html.replace(/<!-- OG_META -->[\s\S]*?<!-- \/OG_META -->/, () => og)
+
+          // Edge-cache the rendered shell; serve stale while revalidating.
+          cacheControl = 's-maxage=3600, stale-while-revalidate=86400'
         }
       }
     } catch {
@@ -97,10 +101,10 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   return new Response(html, {
+    status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      // Edge-cache the rendered shell; serve stale while revalidating.
-      'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': cacheControl,
     },
   })
 }
