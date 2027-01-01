@@ -23,7 +23,7 @@ class Post(TimeStampedModel):
     )
     post_type = models.CharField(max_length=20, choices=PostType.choices, verbose_name="類型")
     title = models.CharField(max_length=300, verbose_name="標題")
-    body = models.TextField(verbose_name="內文", help_text="支援 Markdown。")
+    body = models.TextField(verbose_name="內文")
 
     is_pinned = models.BooleanField(default=False, verbose_name="置頂", help_text="僅對公告有效，需手動取消。")
     history = HistoricalRecords()
@@ -44,7 +44,7 @@ class Post(TimeStampedModel):
 class Page(TimeStampedModel):
     slug = models.SlugField(max_length=50, unique=True, verbose_name="網址代稱", help_text="例如: about, faq, terms")
     title = models.CharField(max_length=300, verbose_name="標題")
-    body = models.TextField(verbose_name="內文", help_text="支援 Markdown。")
+    body = models.TextField(verbose_name="內文")
     history = HistoricalRecords()
 
     class Meta:
