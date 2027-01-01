@@ -17,7 +17,7 @@ cffi==2.0.0
     # via argon2-cffi-bindings
 diff-match-patch==20241021
     # via django-import-export
-django==6.0.6
+django==6.0.11
     # via
     #   -r requirements/base.in
     #   django-axes
@@ -57,7 +57,7 @@ django-two-factor-auth==1.18.1
     # via -r requirements/base.in
 django-unfold==0.98.0
     # via -r requirements/base.in
-djangorestframework==3.17.1
+djangorestframework==3.18.3
     # via
     #   -r requirements/base.in
     #   drf-spectacular
@@ -89,9 +89,9 @@ rpds-py==2026.5.1
     # via
     #   jsonschema
     #   referencing
-sqlparse==0.5.5
+sqlparse==0.6.1
     # via django
-tablib==3.9.0
+tablib==3.10.0
     # via django-import-export
 uritemplate==4.2.0
     # via drf-spectacular
