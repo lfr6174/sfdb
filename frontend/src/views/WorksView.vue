@@ -20,7 +20,13 @@ import WorkListItem from '../components/WorkListItem.vue'
 import { useListView } from '../composables/useListView'
 import { useUrlFilters } from '../composables/useUrlFilters'
 import { useDocumentMeta } from '../composables/useDocumentTitle'
-import { GENRE_OPTIONS, LENGTH_OPTIONS } from '../utils/constants'
+import {
+  ENCODING_LEVEL_OPTIONS,
+  GENRE_OPTIONS,
+  LANGUAGE_OPTIONS,
+  LENGTH_OPTIONS,
+  PROVENANCE_OPTIONS,
+} from '../utils/constants'
 
 useDocumentMeta('作品列表', '')
 
@@ -208,6 +214,15 @@ const clearAllFilters = () =>
     'cycle_title',
   )
 
+// Filters picked from a fixed option list; each selected value gets a chip.
+const optionFilters = [
+  { key: 'genre', selected: selectedGenres, options: GENRE_OPTIONS },
+  { key: 'work_length', selected: selectedLengths, options: LENGTH_OPTIONS },
+  { key: 'provenance', selected: selectedProvenances, options: PROVENANCE_OPTIONS },
+  { key: 'language', selected: selectedLanguages, options: LANGUAGE_OPTIONS },
+  { key: 'encoding_level', selected: selectedEncodingLevels, options: ENCODING_LEVEL_OPTIONS },
+]
+
 // The "作用中" chip row, derived from the same URL state the API params use.
 const activeChips = computed(() => {
   const chips: { key: string; label: string; remove: () => void }[] = []
@@ -248,22 +263,15 @@ const activeChips = computed(() => {
       label: `系列：${selectedCycleTitle.value}`,
       remove: () => filters.clear('cycle', 'cycle_title'),
     })
-  for (const value of selectedGenres.value)
-    chips.push({
-      key: `genre:${value}`,
-      label: GENRE_OPTIONS.find((o) => o.value === value)?.label || '',
-      remove: () => {
-        selectedGenres.value = selectedGenres.value.filter((v) => v !== value)
-      },
-    })
-  for (const value of selectedLengths.value)
-    chips.push({
-      key: `work_length:${value}`,
-      label: LENGTH_OPTIONS.find((o) => o.value === value)?.label || '',
-      remove: () => {
-        selectedLengths.value = selectedLengths.value.filter((v) => v !== value)
-      },
-    })
+  for (const { key, selected, options } of optionFilters)
+    for (const value of selected.value)
+      chips.push({
+        key: `${key}:${value}`,
+        label: options.find((o) => o.value === value)?.label || value,
+        remove: () => {
+          selected.value = selected.value.filter((v) => v !== value)
+        },
+      })
   for (const concept of selectedConcepts.value)
     chips.push({
       key: `concept:${concept.slug}`,

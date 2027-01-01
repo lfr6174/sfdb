@@ -9,6 +9,7 @@ import ListState from '../components/ListState.vue'
 import SkeletonList from '../components/SkeletonList.vue'
 import SortSelect from '../components/SortSelect.vue'
 import { categoryOrder } from '../utils/constants'
+import { matchesConcept } from '../utils/conceptSearch'
 
 useDocumentMeta('概念探索', '')
 
@@ -38,12 +39,7 @@ onMounted(() => {
 })
 
 const groupedConcepts = computed(() => {
-  let filtered = allConcepts.value
-
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    filtered = filtered.filter((c) => c.name.toLowerCase().includes(q))
-  }
+  const filtered = allConcepts.value.filter((c) => matchesConcept(c, searchQuery.value))
 
   // Group by the API's category_display: whatever categories arrive get a
   // group, so a future backend category shows up without frontend changes.

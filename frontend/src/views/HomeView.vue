@@ -49,8 +49,8 @@ onMounted(async () => {
   hasError.value = false
   try {
     const [worksRes, conceptsRes, postsRes, randomRes] = await Promise.allSettled([
-      fetchWorksApi({ limit: 1 }),
-      fetchConceptsApi({ ordering: '-updated_at' }),
+      fetchWorksApi(),
+      fetchConceptsApi({ ordering: '-created_at' }),
       fetchPostsApi(),
       fetchRandomConceptApi(),
     ])
@@ -97,7 +97,7 @@ onMounted(async () => {
     <section class="pt-6 pb-14 md:pt-10">
       <h1 class="text-main mb-2 text-2xl font-normal">能依概念檢索的科幻書目資料庫</h1>
       <p class="text-main/40 mb-7 text-sm">
-        收錄 {{ stats.works }} 件台灣原創作品與 {{ stats.concepts }} 種概念
+        收錄 {{ stats.works }} 件臺灣原創作品與 {{ stats.concepts }} 種概念
       </p>
       <div class="flex items-center gap-5">
         <router-link

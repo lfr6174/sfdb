@@ -8,6 +8,7 @@ import SectionTitle from './SectionTitle.vue'
 import BaseSearchInput from './BaseSearchInput.vue'
 import CustomCheckbox from './CustomCheckbox.vue'
 import { categoryOrder } from '../utils/constants'
+import { matchesConcept } from '../utils/conceptSearch'
 import type { Concept } from '../types'
 
 const props = defineProps<{
@@ -47,8 +48,7 @@ onUnmounted(() => {
 })
 
 const modalGroupedConcepts = computed(() => {
-  const query = modalSearchQuery.value.toLowerCase()
-  const filtered = props.allConcepts.filter((c) => c.name.toLowerCase().includes(query))
+  const filtered = props.allConcepts.filter((c) => matchesConcept(c, modalSearchQuery.value))
 
   // Group by the API's category_display: whatever categories arrive get a
   // group, so a future backend category shows up without frontend changes.

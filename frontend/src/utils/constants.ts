@@ -37,6 +37,8 @@ export const ENCODING_LEVEL_OPTIONS = [
 export const LANGUAGE_OPTIONS = [
   { value: 'zh-hant', label: '繁體中文' },
   { value: 'zh-hans', label: '簡體中文' },
+  { value: 'nan', label: '台語' },
+  { value: 'hak', label: '客語' },
   { value: 'en', label: '英文' },
   { value: 'ja', label: '日文' },
   { value: 'other', label: '其他' },

@@ -24,6 +24,7 @@ class ConceptMinimalSerializer(serializers.ModelSerializer):
 
 
 class ConceptListSerializer(serializers.ModelSerializer):
+    aliases = ConceptAliasSerializer(many=True, read_only=True)
     works_count = serializers.IntegerField(read_only=True)
     category_display = serializers.CharField(source="get_category_display", read_only=True)
 
@@ -35,6 +36,7 @@ class ConceptListSerializer(serializers.ModelSerializer):
             "slug",
             "category",
             "category_display",
+            "aliases",
             "works_count",
             "updated_at",
             "is_featured",
@@ -80,5 +82,4 @@ class ConceptDetailSerializer(serializers.ModelSerializer):
                 "description": wc.description,
             }
             for wc in getattr(obj, "prefetched_work_concepts", [])
-            if wc.description and wc.description.strip()
         ]
