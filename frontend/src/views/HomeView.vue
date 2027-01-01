@@ -49,7 +49,7 @@ onMounted(async () => {
   hasError.value = false
   try {
     const [worksRes, conceptsRes, postsRes, randomRes] = await Promise.allSettled([
-      fetchWorksApi(),
+      fetchWorksApi({ page_size: 1 }), // only the count is used
       fetchConceptsApi({ ordering: '-created_at' }),
       fetchPostsApi(),
       fetchRandomConceptApi(),
