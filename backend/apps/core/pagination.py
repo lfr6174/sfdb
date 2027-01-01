@@ -5,6 +5,9 @@ class TotalPagesPagination(PageNumberPagination):
     """Adds ``total_pages`` to the paginated response so clients don't
     have to derive it from a hardcoded page size."""
 
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
     def get_paginated_response(self, data):
         response = super().get_paginated_response(data)
         response.data["total_pages"] = self.page.paginator.num_pages
