@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from django.urls import reverse
 
@@ -83,6 +85,20 @@ def test_concept_list_exposes_category_display(api_client):
 
     data = api_client.get(reverse("concept:concept-list")).json()
     assert data["results"][0]["category_display"] == "新異 Novum"
+
+
+# Prevents: the concept page's 出現年份 ignoring works tagged without a description
+@pytest.mark.django_db
+def test_concept_detail_includes_works_without_description(api_client):
+    c = Concept.objects.create(name="Cyberpunk", slug="cp", category=ConceptCategory.NOVUM)
+    for year, description in ((1985, ""), (1997, "Desc")):
+        w = Work.objects.create(
+            title=str(year), genre=WorkGenre.NOVEL, work_length=WorkLength.LONG, ori_date=date(year, 1, 1)
+        )
+        WorkConcept.objects.create(work=w, concept=c, description=description)
+
+    data = api_client.get(reverse("concept:concept-detail", kwargs={"slug": c.slug})).json()
+    assert sorted(wc["year"] for wc in data["work_concepts"]) == [1985, 1997]
 
 
 # Prevents: the concept pages' alias search losing its data, or costing one query per concept
