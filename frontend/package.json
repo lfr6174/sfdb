@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.4",
-    "axios": "^1.15.2",
+    "axios": "^1.23.0",
     "tailwindcss": "^4.2.4",
-    "vue": "^3.5.32",
+    "vue": "^3.5.49",
     "vue-router": "^5.0.7"
   },
   "devDependencies": {
@@ -27,17 +27,17 @@
     "@typescript-eslint/parser": "^8.59.3",
     "@vitejs/plugin-vue": "^6.0.6",
     "@vue/eslint-config-typescript": "^14.8.0",
-    "@vue/test-utils": "^2.4.11",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.4.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-vue": "^10.9.1",
-    "happy-dom": "^20.10.6",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "typescript": "~6.0.2",
-    "vite": "^8.0.10",
+    "vite": "^8.4.6",
     "vitest": "^4.1.9",
     "vue-tsc": "^3.2.7"
   }
