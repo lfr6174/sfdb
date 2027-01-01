@@ -169,7 +169,7 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
+        "apps.core.client_ip.ClientIPRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/minute",
@@ -214,14 +214,4 @@ AXES_COOLOFF_TIME = 1
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
 
-# Prevent X-Forwarded-For IP spoofing when deployed behind Railway proxy.
-# Axes v8+ automatically delegates IP parsing to django-ipware if installed.
-AXES_CLIENT_IP_CALLABLE = None
-
-# django-ipware configuration
-IPWARE_META_PRECEDENCE_ORDER = [
-    "HTTP_X_FORWARDED_FOR",
-    "REMOTE_ADDR",
-]
-# Railway acts as a single reverse proxy layer.
-IPWARE_PROXY_COUNT = 1
+AXES_CLIENT_IP_CALLABLE = "apps.core.client_ip.get_client_ip"

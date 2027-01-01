@@ -45,8 +45,6 @@ django-formtools==2.7
     # via django-two-factor-auth
 django-import-export==4.4.1
     # via -r requirements/base.in
-django-ipware==7.0.1
-    # via -r requirements/base.in
 django-otp==1.7.0
     # via django-two-factor-auth
 django-phonenumber-field==8.4.0
@@ -75,8 +73,6 @@ pycparser==3.0
     # via cffi
 python-decouple==3.8
     # via -r requirements/base.in
-python-ipware==3.0.0
-    # via django-ipware
 pyyaml==6.0.3
     # via drf-spectacular
 qrcode==8.2
