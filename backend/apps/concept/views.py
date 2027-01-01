@@ -25,12 +25,14 @@ class ConceptViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         # NOTE: distinct() prevents duplicate rows when searching across aliases (a reverse FK join).
         qs = (
-            Concept.objects.annotate(works_count=Count("works", distinct=True)).order_by("category", "name").distinct()
+            Concept.objects.annotate(works_count=Count("works", distinct=True))
+            .prefetch_related("aliases")
+            .order_by("category", "name")
+            .distinct()
         )
 
         if self.action == "retrieve":
             qs = qs.prefetch_related(
-                "aliases",
                 "links",
                 "related_concepts",
                 Prefetch(
