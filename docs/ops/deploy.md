@@ -104,19 +104,10 @@ Railway 付費方案的 PostgreSQL 服務內建自動備份：
 > `VITE_API_BASE_URL` 是 build-time 變數，Vercel 在 build 時注入，覆蓋 repo 裡 `.env.production` 的 placeholder。
 > `API_BASE_URL` 是 runtime 變數，給 `api/render.ts` 和 `api/sitemap.ts` 的 edge functions 讀取。
 
-### 2-3 收緊 CSP connect-src
+### 2-3 CSP connect-src
 
-網域確定後，把 `frontend/vercel.json` 的 CSP `connect-src` 從：
-
-```
-connect-src 'self' https:
-```
-
-改成：
-
-```
-connect-src 'self' https://<railway 後端網域>
-```
+`frontend/vercel.json` 的 `connect-src` 只允許連到 `https://api.tsfdb.com`。
+後端網域變更時要一起改，否則瀏覽器會擋下所有 API 請求。
 
 ---
 
