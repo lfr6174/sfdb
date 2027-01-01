@@ -41,3 +41,8 @@ def test_api_rate_limit_counts_each_visitor_separately(client):
     assert {call_api("203.0.113.1") for _ in range(60)} == {200}
     assert call_api("203.0.113.1") == 429
     assert call_api("203.0.113.2") == 200
+
+
+def test_login_page_is_under_the_admin_url(client, settings):
+    assert reverse("two_factor:login").startswith(f"/{settings.ADMIN_URL}")
+    assert client.get("/account/login/").status_code == 404

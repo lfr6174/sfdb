@@ -12,7 +12,8 @@ admin.site.index_title = "資料"
 urlpatterns = [
     # Railway restarts the service when this fails, so it must not touch the database.
     path("health/", lambda request: HttpResponse("ok")),
-    path("", include(tf_urls)),
+    # Before the admin site, whose catch-all would hide these URLs.
+    path(settings.ADMIN_URL, include(tf_urls)),
     path(settings.ADMIN_URL, admin.site.urls),
     # Core APIs
     path("api/", include("apps.core.urls")),
