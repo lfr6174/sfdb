@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib import admin
+from django.http import HttpResponse
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from two_factor.urls import urlpatterns as tf_urls
@@ -9,6 +10,8 @@ admin.site.site_title = "TSFDB管理"
 admin.site.index_title = "資料"
 
 urlpatterns = [
+    # Railway restarts the service when this fails, so it must not touch the database.
+    path("health/", lambda request: HttpResponse("ok")),
     path("", include(tf_urls)),
     path(settings.ADMIN_URL, admin.site.urls),
     # Core APIs

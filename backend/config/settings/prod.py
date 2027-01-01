@@ -30,6 +30,8 @@ RAILWAY_PUBLIC_DOMAIN = config("RAILWAY_PUBLIC_DOMAIN", default="")
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="", cast=Csv())
 if RAILWAY_PUBLIC_DOMAIN:
     ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
+# Railway's health check uses this hostname.
+ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 # Production CORS setup (Must be explicitly provided)
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", cast=Csv())
@@ -51,6 +53,8 @@ if RAILWAY_PUBLIC_DOMAIN:
 
 # HTTPS / TLS / Cookie hardening
 SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+# The health check is plain HTTP, and a redirect would count as a failure.
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 31536000  # 1 year

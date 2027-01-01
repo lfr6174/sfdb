@@ -63,6 +63,9 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 60
 > 在 Railway 服務的 **Settings → Build** 確認 Builder 為 **Dockerfile**、
 > Root Directory 為 `backend`。環境變數設定方式與 builder 無關，照 1-3 即可。
 
+`railway.json` 的 `healthcheckPath` 設為 `/health/`。新版回應 200 後，Railway 才會把流量
+切過去；逾時未回應就算部署失敗，舊版繼續服務。
+
 首次部署完成後，到 Railway shell 執行一次 seed：
 
 ```bash
