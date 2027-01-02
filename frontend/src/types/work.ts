@@ -4,9 +4,6 @@ import type { Concept } from './concept'
 export interface Cycle {
   id: number
   title: string
-  note: string
-  created_at: string
-  updated_at: string
 }
 
 export interface WorkConcept {
