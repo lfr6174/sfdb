@@ -326,14 +326,23 @@ class WorkCatalogueInlineForCatalogue(TabularInline):
     autocomplete_fields = ("work",)
     classes = ["collapse"]
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("catalogue", "work")
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # Scope the category dropdown to the catalogue currently being edited.
         if db_field.name == "category":
             catalogue_id = request.resolver_match.kwargs.get("object_id")
             kwargs["queryset"] = (
-                Category.objects.filter(catalogue_id=catalogue_id) if catalogue_id else Category.objects.none()
+                Category.objects.filter(catalogue_id=catalogue_id).select_related("catalogue")
+                if catalogue_id
+                else Category.objects.none()
             )
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+        field = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        if db_field.name == "category":
+            # Load the options once; otherwise every row runs the same query again.
+            field.choices = list(field.choices)
+        return field
 
 
 # --- Work admins ---
