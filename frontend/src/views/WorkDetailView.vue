@@ -116,13 +116,13 @@ const visiblePublications = computed(() => {
             >
               <span
                 v-if="work.work_length_display || work.genre_display"
-                class="text-main/50 bg-main/5 inline-block px-2 py-1 font-mono text-xs tracking-wider uppercase"
+                class="text-meta bg-main/5 inline-block px-2 py-1 font-mono text-xs tracking-wider uppercase"
               >
                 {{ work.work_length_display || '' }}{{ work.genre_display || '' }}
               </span>
               <span
                 v-if="encodingLevelOption"
-                class="text-main/45 inline-flex cursor-help items-center gap-1.5 font-mono text-xs tracking-wider"
+                class="text-meta inline-flex cursor-help items-center gap-1.5 font-mono text-xs tracking-wider"
                 :title="encodingLevelHint"
               >
                 著錄層次
@@ -258,7 +258,7 @@ const visiblePublications = computed(() => {
                   v-if="
                     pub.manifestation_display_name && pub.manifestation_display_name !== pub.title
                   "
-                  class="text-primary/70 mt-0.5 text-xs leading-5"
+                  class="text-primary/70 mt-0.5 text-xs leading-6"
                 >
                   ↳ {{ pub.manifestation_display_name }}
                 </div>
@@ -267,7 +267,7 @@ const visiblePublications = computed(() => {
                   v-if="
                     (pub.credit && pub.credit.length) || pub.publisher?.name || pub.series?.length
                   "
-                  class="text-main/50 mt-1 flex flex-wrap text-xs leading-5"
+                  class="text-main/50 mt-1 flex flex-wrap text-xs leading-6"
                 >
                   <template v-if="pub.credit && pub.credit.length">
                     <template
@@ -331,7 +331,7 @@ const visiblePublications = computed(() => {
 
                 <div
                   v-if="pub.isbn || pub.binding_display || pub.edition_statement"
-                  class="text-main/40 selection:bg-primary/20 mt-1 text-xs leading-5"
+                  class="text-main/40 selection:bg-primary/20 mt-1 text-xs leading-6"
                 >
                   <span
                     v-if="pub.isbn || pub.binding_display"

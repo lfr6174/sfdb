@@ -77,7 +77,7 @@ const {
         <!-- Count -->
         <p
           v-if="totalPosts > 0"
-          class="text-main/45 mb-1 text-sm tracking-wide"
+          class="text-meta mb-1 text-sm tracking-wide"
         >
           共 {{ totalPosts }} 篇文章
         </p>
@@ -88,7 +88,7 @@ const {
           :to="`/posts/${post.id}`"
           class="flex flex-col gap-1 py-4 no-underline"
         >
-          <span class="text-main/40 text-xs">
+          <span class="text-meta text-xs">
             {{ formatDate(post.created_at) }}
           </span>
           <span

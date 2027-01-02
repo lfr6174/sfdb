@@ -41,7 +41,7 @@ useDocumentMeta(
             {{ post.title }}
           </h1>
 
-          <div class="text-main/45 flex items-center gap-3 text-sm font-medium tracking-wide">
+          <div class="text-meta flex items-center gap-3 text-sm font-medium tracking-wide">
             <span>{{ post.author_name || '管理員' }}</span>
             <span class="text-main/20">·</span>
             <time>{{ formatDate(post.created_at) }}</time>
@@ -56,7 +56,7 @@ useDocumentMeta(
         </div>
 
         <footer class="border-main/10 mt-20 flex justify-end border-t pt-8">
-          <span class="text-main/45 text-sm tracking-wide">
+          <span class="text-meta text-sm tracking-wide">
             最後更新於 {{ formatDate(post.updated_at) }}
           </span>
         </footer>
