@@ -97,7 +97,7 @@ const personAwards = computed(() => {
 
             <div
               v-if="person.aliases && person.aliases.length > 0"
-              class="text-main/40 mb-5 text-base"
+              class="text-meta mb-5 text-base"
             >
               {{ person.aliases.map((a) => a.name).join(' · ') }}
             </div>

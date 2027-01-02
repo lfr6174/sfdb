@@ -14,6 +14,17 @@
   --color-main: #2d2016;
   --color-bg: #f8f8f6;
   --color-hover: #f5f0e8;
+
+  /* Author, date and count in lists and page headers. Under a SectionTitle use
+     text-main/50, or the text looks heavier than its title. */
+  --color-meta: #787069;
+
+  /* text-primary only: small text needs a darker shade than lines and backgrounds. */
+  --text-color-primary: #ad5c39;
+
+  /* One step larger than Tailwind's 12px and 14px. */
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
 }
 
 /* Page Transition */

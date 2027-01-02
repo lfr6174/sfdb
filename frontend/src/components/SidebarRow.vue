@@ -23,7 +23,7 @@ defineProps<{
     :class="to ? 'block' : 'border-main/10 border-b last:border-0'"
   >
     <div class="flex items-start gap-3 py-3">
-      <div class="flex w-14 shrink-0 flex-col items-start gap-1.5 pt-0.5">
+      <div class="flex w-20 shrink-0 flex-col items-start gap-1.5 pt-0.5">
         <span class="text-main/50 text-xs">{{ label ?? '-' }}</span>
         <span
           v-if="badge"

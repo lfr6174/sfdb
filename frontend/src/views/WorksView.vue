@@ -393,7 +393,7 @@ const activeChips = computed(() => {
 
             <!-- Count + Sort -->
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <span class="text-main/50 text-sm">
+              <span class="text-meta text-sm">
                 共
                 <span class="text-primary">{{ totalWorks }}</span>
                 部作品

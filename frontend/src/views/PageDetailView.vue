@@ -49,7 +49,7 @@ useDocumentMeta(
         </div>
 
         <footer class="border-main/10 mt-20 flex justify-end border-t pt-8">
-          <span class="text-main/45 text-sm tracking-wide">
+          <span class="text-meta text-sm tracking-wide">
             最後更新於 {{ formatDate(pageData.updated_at) }}
           </span>
         </footer>

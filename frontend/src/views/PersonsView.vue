@@ -103,7 +103,7 @@ onMounted(() => {
         <!-- Count -->
         <p
           v-if="totalCount > 0"
-          class="text-main/45 mb-1 text-sm tracking-wide"
+          class="text-meta mb-1 text-sm tracking-wide"
         >
           共 {{ totalCount }} 位人物
         </p>
@@ -125,7 +125,7 @@ onMounted(() => {
               </span>
               <span
                 v-if="person.aliases && person.aliases.length > 0"
-                class="text-main/40 text-base"
+                class="text-meta text-base"
               >
                 {{ person.aliases.map((a) => a.name).join(' · ') }}
               </span>
