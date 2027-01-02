@@ -46,3 +46,40 @@ def test_api_rate_limit_counts_each_visitor_separately(client):
 def test_login_page_is_under_the_admin_url(client, settings):
     assert reverse("two_factor:login").startswith(f"/{settings.ADMIN_URL}")
     assert client.get("/account/login/").status_code == 404
+
+
+# Prevents: a mistyped or hostile URL causing a 500 and filling the logs with errors.
+# The last case only fails on PostgreSQL, so it is really checked by CI.
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "path, params",
+    [
+        ("works", {"year_min": "0"}),
+        ("works", {"year_min": "99999"}),
+        ("works", {"year_max": "-1"}),
+        ("works", {"year_max": "9" * 30}),
+        ("works", {"concepts_in": "²"}),
+        ("works", {"concepts_in": "9" * 30}),
+        ("works", {"concepts_in": ",".join(str(i) for i in range(100))}),
+        ("works", {"cycle": "9" * 30}),
+        ("works", {"publisher": "9" * 30}),
+        ("works", {"publication": "9" * 30}),
+        ("works", {"publication_series": "9" * 30}),
+        ("works", {"page": "9" * 30}),
+        ("works", {"search": "a" * 500}),
+        ("works", {"search": "word " * 1200}),
+        ("concepts", {"search": "word " * 1200}),
+        ("persons", {"search": "word " * 1200}),
+        ("posts", {"search": "word " * 1200}),
+        ("persons", {"role": "\0"}),
+    ],
+    ids=lambda value: str(value)[:30].encode("unicode_escape").decode(),
+)
+def test_odd_url_never_crashes(client, path, params):
+    client.raise_request_exception = False
+    assert client.get(f"/api/{path}/", params).status_code < 500
+
+
+# Prevents: a mistyped year showing "failed to load" instead of an empty list
+def test_impossible_year_finds_nothing(client, library):
+    assert client.get("/api/works/", {"year_min": "99999"}).json()["count"] == 0

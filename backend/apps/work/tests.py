@@ -186,20 +186,6 @@ def test_work_relation_undirected_normalization():
     assert rel1.object_work_id == larger.id
 
 
-# Prevents: LimitedSearchFilter regression — oversized search terms must not raise 500
-@pytest.mark.django_db
-def test_search_long_input_returns_200(api_client):
-    response = api_client.get(reverse("work:work-list"), {"search": "a" * 500})
-    assert response.status_code == 200
-
-
-# Prevents: concepts_in with many IDs bypassing the [:20] cap and causing complex JOIN
-@pytest.mark.django_db
-def test_concepts_in_large_list_returns_200(api_client):
-    response = api_client.get(reverse("work:work-list"), {"concepts_in": ",".join(str(i) for i in range(100))})
-    assert response.status_code == 200
-
-
 # Prevents: frontend deriving total pages from a hardcoded page size (drifts when PAGE_SIZE changes)
 @pytest.mark.django_db
 def test_paginated_response_includes_total_pages(api_client):

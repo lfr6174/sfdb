@@ -1,5 +1,7 @@
+from datetime import MAXYEAR, MINYEAR
+
 import django_filters
-from django.db.models import Count
+from django.db.models import BigIntegerField, Count
 
 from .models import Work
 
@@ -12,11 +14,24 @@ class NumberInFilter(django_filters.BaseInFilter, django_filters.NumberFilter):
     pass
 
 
+class YearFilter(django_filters.NumberFilter):
+    """Clamps to the years a date can hold, so year 99999 finds nothing instead of crashing."""
+
+    def filter(self, qs, value):
+        if value is not None:
+            value = int(min(max(value, MINYEAR), MAXYEAR))
+        return super().filter(qs, value)
+
+
+# Larger ids would crash the query; the API answers 400 instead.
+ID_RANGE = {"min_value": 1, "max_value": BigIntegerField.MAX_BIGINT}
+
+
 class WorkFilter(django_filters.FilterSet):
     """Advanced Faceted Search Filter for Work. Supports exact matches and year ranges."""
 
-    year_min = django_filters.NumberFilter(field_name="ori_date__year", lookup_expr="gte")
-    year_max = django_filters.NumberFilter(field_name="ori_date__year", lookup_expr="lte")
+    year_min = YearFilter(field_name="ori_date__year", lookup_expr="gte")
+    year_max = YearFilter(field_name="ori_date__year", lookup_expr="lte")
     concepts_in = django_filters.CharFilter(method="filter_concepts_include")
 
     genre = CharInFilter(lookup_expr="in")
@@ -24,20 +39,22 @@ class WorkFilter(django_filters.FilterSet):
     provenance = CharInFilter(lookup_expr="in")
     language = CharInFilter(lookup_expr="in")
     encoding_level = CharInFilter(lookup_expr="in")
-    publication = NumberInFilter(field_name="manifestations__publication__id", lookup_expr="in", distinct=True)
+    publication = NumberInFilter(
+        field_name="manifestations__publication__id", lookup_expr="in", distinct=True, **ID_RANGE
+    )
     publication_name = django_filters.CharFilter(
         field_name="manifestations__publication__title", lookup_expr="icontains", distinct=True
     )
     publication_series = django_filters.NumberFilter(
-        field_name="manifestations__publication__series__id", lookup_expr="exact", distinct=True
+        field_name="manifestations__publication__series__id", lookup_expr="exact", distinct=True, **ID_RANGE
     )
     publisher = django_filters.NumberFilter(
-        field_name="manifestations__publication__publisher__id", lookup_expr="exact", distinct=True
+        field_name="manifestations__publication__publisher__id", lookup_expr="exact", distinct=True, **ID_RANGE
     )
     catalogue = django_filters.CharFilter(
         field_name="work_catalogues__catalogue__title", lookup_expr="exact", distinct=True
     )
-    cycle = django_filters.NumberFilter()
+    cycle = django_filters.NumberFilter(**ID_RANGE)
 
     class Meta:
         model = Work
@@ -50,7 +67,9 @@ class WorkFilter(django_filters.FilterSet):
         if not value:
             return queryset
 
-        concept_ids = list(set(int(c_id) for c_id in value.split(",") if c_id.isdigit()))[:20]
+        # isdecimal() rather than isdigit(), which accepts "²" although int() does not.
+        ids = {int(c_id) for c_id in value.split(",") if c_id.isdecimal() and len(c_id) < 19}
+        concept_ids = list(ids)[:20]
         if not concept_ids:
             return queryset
 

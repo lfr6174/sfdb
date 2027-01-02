@@ -3,12 +3,14 @@ from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.core.filters import LimitedSearchFilter
+
 from .models import Page, Post, PostType
 from .serializers import PageDetailSerializer, PageListSerializer, PostDetailSerializer, PostListSerializer
 
 
 class PostViewSet(viewsets.ReadOnlyModelViewSet):
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [DjangoFilterBackend, LimitedSearchFilter, filters.OrderingFilter]
     search_fields = ["title"]
     filterset_fields = ["post_type", "is_pinned"]
     ordering_fields = ["created_at", "updated_at"]
