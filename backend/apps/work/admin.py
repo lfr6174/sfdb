@@ -101,6 +101,8 @@ class PartialDateField(forms.MultiValueField):
     def compress(self, data_list):
         y, m, d = [v or None for v in (data_list or ["", "", ""])]
         if not y:
+            if m or d:
+                raise forms.ValidationError("填寫月或日時，年份不能空白。")
             return None
         if d and not m:
             raise forms.ValidationError("填寫日時，月份不能空白。")

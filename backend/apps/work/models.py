@@ -1,3 +1,5 @@
+import re
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
@@ -73,7 +75,8 @@ def validate_not_future_year(value):
 def validate_isbn(value):
     """Validate ISBN format (10 or 13 digits) to ensure data integrity."""
     cleaned = value.replace("-", "").replace(" ", "")
-    if cleaned and not (len(cleaned) in (10, 13) and cleaned[:-1].isdigit()):
+    # re.ASCII: full-width digits look the same but never match a search for the real ISBN.
+    if cleaned and not re.fullmatch(r"\d{13}|\d{9}[\dXx]", cleaned, re.ASCII):
         raise ValidationError("ISBN 長度必須為 10 或 13 碼純數字（可含連字號）。")
 
 
@@ -279,6 +282,20 @@ class WorkRelation(models.Model):
             if s_id > o_id:
                 self.subject_work_id, self.object_work_id = o_id, s_id
         super().save(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        # save() swaps the two sides, which is after the unique check has run. Swapping here
+        # instead would not work: the admin sets subject_work again before saving.
+        if (
+            self.kind == RelationKind.RELATED
+            and WorkRelation.objects.filter(
+                subject_work=self.object_work_id, object_work=self.subject_work_id, kind=self.kind
+            )
+            .exclude(pk=self.pk)
+            .exists()
+        ):
+            raise ValidationError("這兩部作品已經有「關聯」，不用再加一次。")
 
 
 class Role(models.Model):

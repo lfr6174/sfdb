@@ -26,6 +26,7 @@ from apps.work.models import (
     WorkGenre,
     WorkLength,
     WorkRelation,
+    validate_isbn,
 )
 from apps.work.services import get_byline, get_credits
 
@@ -261,3 +262,17 @@ def test_series_publisher_mismatch_rejected():
     # Either side left blank must not be blocked by the consistency check.
     pub_no_publisher = Publication.objects.create(title="Pub2")
     SeriesPublication(series=series, publication=pub_no_publisher).full_clean()
+
+
+# Prevents: an ISBN typed with full-width digits or ending in a letter being saved,
+# after which searching for the real ISBN finds nothing
+@pytest.mark.parametrize("isbn", ["９７８９８６１２３４５６７", "978986123456A", "97898612345²7", "12345"])
+def test_invalid_isbn_rejected(isbn):
+    with pytest.raises(ValidationError):
+        validate_isbn(isbn)
+
+
+# Prevents: the check above also blocking ISBNs that are correct
+@pytest.mark.parametrize("isbn", ["9789861234567", "978-986-123-456-7", "986123456X", "986123456x"])
+def test_valid_isbn_accepted(isbn):
+    validate_isbn(isbn)

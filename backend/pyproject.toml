@@ -42,6 +42,7 @@ max-complexity = 10
 "config/settings/*.py" = ["F403", "F405"]
 "tests/**/*.py"        = ["T20", "S101"]  # assert and print() are acceptable in tests
 "**/tests.py"          = ["S101"]         # assert is the test assertion mechanism
+"**/test_*.py"         = ["S101"]
 "**/management/commands/*.py" = ["T20"]  # print() is the output mechanism here
 
 [tool.ruff.format]
