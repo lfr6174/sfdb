@@ -83,3 +83,20 @@ def test_odd_url_never_crashes(client, path, params):
 # Prevents: a mistyped year showing "failed to load" instead of an empty list
 def test_impossible_year_finds_nothing(client, library):
     assert client.get("/api/works/", {"year_min": "99999"}).json()["count"] == 0
+
+
+# Prevents: internal notes leaking to the public through any API page
+def test_internal_notes_stay_private(client, library):
+    for path in (
+        "works/",
+        f"works/{library.story.pk}/",
+        "persons/",
+        f"persons/{library.author.pk}/",
+        "concepts/",
+        "concepts/all/",
+        f"concepts/{library.concept.slug}/",
+        "catalogues/",
+    ):
+        response = client.get(f"/api/{path}")
+        assert response.status_code == 200, path
+        assert "PRIVATE" not in response.content.decode(), path
