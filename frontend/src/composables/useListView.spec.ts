@@ -98,4 +98,22 @@ describe('useListView', () => {
       expect.objectContaining({ page: 1, search: 'solaris' }),
     )
   })
+
+  // Prevents: a slow reply to an earlier request replacing the newer list, e.g. all 512
+  // works showing up under the filter 機器人
+  it('ignores a reply that arrives after a newer one', async () => {
+    const replies: ((value: ReturnType<typeof page>) => void)[] = []
+    const fetchFn = vi.fn(() => new Promise<ReturnType<typeof page>>((done) => replies.push(done)))
+    const lv = mountListView(fetchFn)
+    lv.fetch()
+
+    replies[1](page({ count: 31, results: [{ id: 2 }] }))
+    await flushPromises()
+    replies[0](page({ count: 512, results: [{ id: 1 }] }))
+    await flushPromises()
+
+    expect(lv.totalCount.value).toBe(31)
+    expect(lv.items.value).toEqual([{ id: 2 }])
+    expect(lv.isLoading.value).toBe(false)
+  })
 })

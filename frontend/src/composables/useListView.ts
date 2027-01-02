@@ -29,7 +29,11 @@ export function useListView<T>(
   const hasNext = ref(false)
   const hasPrev = ref(false)
 
+  // Replies can arrive out of order; only the one to the latest request counts.
+  let latestRequest = 0
+
   const fetch = async () => {
+    const request = ++latestRequest
     isLoading.value = true
     hasError.value = false
     try {
@@ -40,16 +44,18 @@ export function useListView<T>(
       }
       if (searchQuery.value) params.search = searchQuery.value
       const res = await fetchFn(params)
+      if (request !== latestRequest) return
       items.value = res.data.results || []
       totalCount.value = res.data.count || 0
       totalPages.value = res.data.total_pages || 1
       hasNext.value = !!res.data.next
       hasPrev.value = !!res.data.previous
     } catch (err) {
+      if (request !== latestRequest) return
       console.error('Fetch failed:', err)
       hasError.value = true
     } finally {
-      isLoading.value = false
+      if (request === latestRequest) isLoading.value = false
     }
   }
 
