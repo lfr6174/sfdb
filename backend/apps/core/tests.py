@@ -30,7 +30,7 @@ def test_api_rate_limit_counts_each_visitor_separately(client):
     def call_api(ip):
         return client.get("/api/settings/", **visitor(ip)).status_code
 
-    assert {call_api("203.0.113.1") for _ in range(60)} == {200}
+    assert {call_api("203.0.113.1") for _ in range(120)} == {200}
     assert call_api("203.0.113.1") == 429
     assert call_api("203.0.113.2") == 200
 
