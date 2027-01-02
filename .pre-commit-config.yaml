@@ -19,6 +19,17 @@ repos:
       - id: check-yaml           # Check YAML syntax
       - id: check-added-large-files # Prevent accidentally committing large files
 
+  # Backend tests, from the venv that scripts/setup-dev.ps1 creates. CI skips this
+  # hook and runs the tests itself, on PostgreSQL.
+  - repo: local
+    hooks:
+      - id: backend-pytest
+        name: pytest (backend)
+        entry: '.venv\\Scripts\\python.exe -m pytest backend -q'
+        language: system
+        files: ^backend/
+        pass_filenames: false
+
   # Frontend checks. These call the project's OWN npm scripts (frontend/package.json)
   # via `language: system`, so they always match what you run by hand and never
   # drift in version. Requires `npm ci` to have been run in frontend/ once
