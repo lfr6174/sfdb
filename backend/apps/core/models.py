@@ -22,7 +22,9 @@ class SiteSetting(TimeStampedModel):
     )
     value = models.TextField(verbose_name="設定內容", blank=True, help_text="網址或純文字內容")
     description = models.CharField(max_length=200, blank=True, verbose_name="備註說明", help_text="管理員備註用的說明")
-    is_active = models.BooleanField(default=True, verbose_name="是否啟用", help_text="停用後前端將無法取得此設定")
+    is_active = models.BooleanField(
+        default=False, verbose_name="是否啟用", help_text="啟用後，任何人都能從公開 API 讀到這筆設定。"
+    )
 
     class Meta:
         verbose_name = "網站設定"
