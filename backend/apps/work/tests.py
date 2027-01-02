@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -262,3 +262,17 @@ def test_invalid_isbn_rejected(isbn):
 @pytest.mark.parametrize("isbn", ["9789861234567", "978-986-123-456-7", "986123456X", "986123456x"])
 def test_valid_isbn_accepted(isbn):
     validate_isbn(isbn)
+
+
+# Prevents: a work keeping its old update time, and so its old place in the default list order,
+# after its credits, concepts, publications, awards or relations change
+@pytest.mark.parametrize("link", ["author", "concept", "publication", "award", "relation"])
+def test_changing_linked_data_updates_work_time(library, link):
+    long_ago = datetime(2001, 1, 1, tzinfo=UTC)
+    shown_on = [library.story, library.novel] if link == "relation" else [library.story]
+    works = Work.objects.filter(pk__in=[work.pk for work in shown_on])
+
+    for change in (library.links[link].save, library.links[link].delete):
+        works.update(updated_at=long_ago)
+        change()
+        assert not works.filter(updated_at=long_ago).exists(), change.__name__
