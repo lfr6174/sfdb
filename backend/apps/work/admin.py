@@ -114,17 +114,6 @@ class PartialDateField(forms.MultiValueField):
         return (date, precision)
 
 
-def _format_partial_date(date_val, precision):
-    """Format a partial date for display in list_display."""
-    if not date_val:
-        return "-"
-    if precision == "day":
-        return date_val.strftime("%Y-%m-%d")
-    if precision == "month":
-        return date_val.strftime("%Y-%m")
-    return str(date_val.year)
-
-
 class WorkForm(forms.ModelForm):
     ori_date_partial = PartialDateField(label="首度發表日期", required=False)
 
@@ -428,7 +417,7 @@ class WorkAdmin(RestrictedImportMixin, SimpleHistoryAdmin, ImportMixin, ModelAdm
     get_contributions_display.short_description = "作品創作者"
 
     def get_date_display(self, obj):
-        return _format_partial_date(obj.ori_date, obj.ori_date_precision)
+        return obj.partial_date_str or "-"
 
     get_date_display.short_description = "發表日期"
     get_date_display.admin_order_field = "ori_date"
@@ -480,7 +469,7 @@ class PublicationAdmin(RestrictedImportMixin, SimpleHistoryAdmin, ImportMixin, M
     get_series_display.short_description = "所屬叢書"
 
     def get_date_display(self, obj):
-        return _format_partial_date(obj.pub_date, obj.pub_date_precision)
+        return obj.partial_date_str or "-"
 
     get_date_display.short_description = "出版日期"
     get_date_display.admin_order_field = "pub_date"
