@@ -1,15 +1,7 @@
 import pytest
-from django.core.cache import cache
 from django.urls import reverse
 
 CLOUDFLARE = "172.70.0.1"
-
-
-@pytest.fixture(autouse=True)
-def clear_throttle_counts():
-    cache.clear()
-    yield
-    cache.clear()
 
 
 def visitor(ip):
@@ -72,6 +64,11 @@ def test_login_page_is_under_the_admin_url(client, settings):
         ("persons", {"search": "word " * 1200}),
         ("posts", {"search": "word " * 1200}),
         ("persons", {"role": "\0"}),
+        ("works", {"concept": "robots," * 1200}),
+        ("works", {"concept_not": "robots," * 1200}),
+        ("works", {"media": "\0"}),
+        ("works/facets", {"year_min": "abc"}),
+        ("works/facets", {"search": "word " * 1200}),
     ],
     ids=lambda value: str(value)[:30].encode("unicode_escape").decode(),
 )

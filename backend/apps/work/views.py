@@ -1,9 +1,12 @@
 from django.db.models import F, Prefetch
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from apps.core.filters import LimitedSearchFilter, NullsLastOrderingFilter
 
+from .facets import get_facets
 from .filters import WorkFilter
 from .models import Catalogue, Manifestation, Role, Work, WorkCatalogue, WorkRelation
 from .serializers import (
@@ -74,6 +77,12 @@ class WorkViewSet(viewsets.ReadOnlyModelViewSet):
                 queryset=WorkCatalogue.objects.select_related("catalogue", "category"),
             ),
         )
+
+    @action(detail=False)
+    def facets(self, request):
+        """Options for the filter sidebar. Takes the same parameters as the list."""
+        works = LimitedSearchFilter().filter_queryset(request, Work.objects.all(), self)
+        return Response(get_facets(request.query_params, works))
 
     def get_serializer_class(self):
         if self.action == "list":

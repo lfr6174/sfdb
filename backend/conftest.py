@@ -2,6 +2,7 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
+from django.core.cache import cache
 from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.plugins.otp_static.models import StaticDevice
 from rest_framework.test import APIClient
@@ -12,6 +13,13 @@ from apps.concept.models import Concept
 from apps.core.models import SiteSetting
 from apps.post.models import Page, Post, PostType
 from apps.work import models as work
+
+
+@pytest.fixture(autouse=True)
+def clear_throttle_counts():
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture
