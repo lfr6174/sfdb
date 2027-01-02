@@ -30,6 +30,7 @@ class SizeLimitedImportForm(ImportForm):
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     list_display = ("username", "display_name", "email", "is_active", "is_staff", "date_joined")
+    fieldsets = ((None, {"fields": ("username", "password", "display_name")}), *UserAdmin.fieldsets[1:])
 
 
 @admin.register(SiteSetting)
