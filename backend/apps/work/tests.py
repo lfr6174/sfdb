@@ -15,6 +15,8 @@ from apps.work.models import (
     EncodingLevel,
     Manifestation,
     Publication,
+    PublicationMediaType,
+    PublicationSource,
     RelationKind,
     Role,
     Series,
@@ -276,3 +278,62 @@ def test_changing_linked_data_updates_work_time(library, link):
         works.update(updated_at=long_ago)
         change()
         assert not works.filter(updated_at=long_ago).exists(), change.__name__
+
+
+@pytest.fixture
+def shelf(db):
+    """Works that differ in every filter, including one work published three times."""
+    concepts = [Concept.objects.create(name=slug, slug=slug) for slug in ("robots", "aliens")]
+    book, magazine = PublicationSource.BOOK, PublicationSource.MAGAZINE
+    digital, audio = PublicationMediaType.DIGITAL, PublicationMediaType.AUDIO
+    for title, genre, year, tags, editions in (
+        ("both", WorkGenre.NOVEL, 2001, concepts, [(book, digital), (book, digital), (book, audio)]),
+        ("robots only", WorkGenre.NOVEL, 2002, concepts[:1], [(magazine, digital)]),
+        ("comic", WorkGenre.COMIC, 2003, concepts[:1], [(book, audio)]),
+        ("untagged", WorkGenre.POEM, 2004, [], []),
+    ):
+        work = Work.objects.create(title=title, genre=genre, ori_date=date(year, 1, 1))
+        work.concepts.set(tags)
+        for source, media in editions:
+            publication = Publication.objects.create(title=title, source=source, media=media)
+            Manifestation.objects.create(work=work, publication=publication)
+
+
+# Prevents: the number beside a filter option differing from the works listed after clicking it
+@pytest.mark.parametrize(
+    "query",
+    [
+        {},
+        {"genre": "novel"},
+        {"genre": "novel,comic", "media": "audio"},
+        {"concept": "robots"},
+        {"concept_not": "aliens", "year_min": "2002"},
+        {"search": "robots"},
+    ],
+    ids=str,
+)
+def test_option_count_matches_list(client, shelf, query):
+    options = client.get("/api/works/facets/", query).json()
+    concepts = options.pop("concept")
+    assert concepts
+
+    clicks = [(query | {name: o["value"]}, o["count"]) for name, group in options.items() for o in group]
+    chosen = [query["concept"]] if "concept" in query else []
+    clicks += [(query | {"concept": ",".join([*chosen, slug])}, count) for slug, count in concepts.items()]
+    for clicked, count in clicks:
+        assert client.get("/api/works/", clicked).json()["count"] == count, clicked
+
+
+# Prevents: excluding a concept also hiding works that have no concept, two concepts meaning
+# "either" instead of "both", or a digital magazine missing from the digital works
+@pytest.mark.parametrize(
+    "query, titles",
+    [
+        ({"concept_not": "aliens"}, {"robots only", "comic", "untagged"}),
+        ({"concept": "robots,aliens"}, {"both"}),
+        ({"media": "digital"}, {"both", "robots only"}),
+    ],
+    ids=str,
+)
+def test_concept_and_media_filters(client, shelf, query, titles):
+    assert {work["title"] for work in client.get("/api/works/", query).json()["results"]} == titles

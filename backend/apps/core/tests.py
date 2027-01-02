@@ -1,15 +1,7 @@
 import pytest
-from django.core.cache import cache
 from django.urls import reverse
 
 CLOUDFLARE = "172.70.0.1"
-
-
-@pytest.fixture(autouse=True)
-def clear_throttle_counts():
-    cache.clear()
-    yield
-    cache.clear()
 
 
 def visitor(ip):
@@ -38,7 +30,7 @@ def test_api_rate_limit_counts_each_visitor_separately(client):
     def call_api(ip):
         return client.get("/api/settings/", **visitor(ip)).status_code
 
-    assert {call_api("203.0.113.1") for _ in range(60)} == {200}
+    assert {call_api("203.0.113.1") for _ in range(120)} == {200}
     assert call_api("203.0.113.1") == 429
     assert call_api("203.0.113.2") == 200
 
@@ -72,6 +64,11 @@ def test_login_page_is_under_the_admin_url(client, settings):
         ("persons", {"search": "word " * 1200}),
         ("posts", {"search": "word " * 1200}),
         ("persons", {"role": "\0"}),
+        ("works", {"concept": "robots," * 1200}),
+        ("works", {"concept_not": "robots," * 1200}),
+        ("works", {"media": "\0"}),
+        ("works/facets", {"year_min": "abc"}),
+        ("works/facets", {"search": "word " * 1200}),
     ],
     ids=lambda value: str(value)[:30].encode("unicode_escape").decode(),
 )

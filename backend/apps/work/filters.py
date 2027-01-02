@@ -32,7 +32,11 @@ class WorkFilter(django_filters.FilterSet):
 
     year_min = YearFilter(field_name="ori_date__year", lookup_expr="gte")
     year_max = YearFilter(field_name="ori_date__year", lookup_expr="lte")
+    concept = CharInFilter(method="filter_has_every_concept")
+    concept_not = CharInFilter(field_name="concepts__slug", lookup_expr="in", exclude=True)
+    # The live frontend still sends ids. Remove once it uses `concept`, which takes slugs.
     concepts_in = django_filters.CharFilter(method="filter_concepts_include")
+    media = CharInFilter(field_name="manifestations__publication__media", lookup_expr="in", distinct=True)
 
     genre = CharInFilter(lookup_expr="in")
     work_length = CharInFilter(lookup_expr="in")
@@ -59,6 +63,11 @@ class WorkFilter(django_filters.FilterSet):
     class Meta:
         model = Work
         fields = []
+
+    def filter_has_every_concept(self, queryset, _name, slugs):
+        for slug in slugs[:20]:
+            queryset = queryset.filter(concepts__slug=slug)
+        return queryset
 
     def filter_concepts_include(self, queryset, _name, value):
         """

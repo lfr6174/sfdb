@@ -172,7 +172,7 @@ REST_FRAMEWORK = {
         "apps.core.client_ip.ClientIPRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/minute",
+        "anon": "120/minute",
     },
 }
 
