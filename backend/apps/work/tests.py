@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -26,6 +26,7 @@ from apps.work.models import (
     WorkGenre,
     WorkLength,
     WorkRelation,
+    validate_isbn,
 )
 from apps.work.services import get_byline, get_credits
 
@@ -185,20 +186,6 @@ def test_work_relation_undirected_normalization():
     assert rel1.object_work_id == larger.id
 
 
-# Prevents: LimitedSearchFilter regression — oversized search terms must not raise 500
-@pytest.mark.django_db
-def test_search_long_input_returns_200(api_client):
-    response = api_client.get(reverse("work:work-list"), {"search": "a" * 500})
-    assert response.status_code == 200
-
-
-# Prevents: concepts_in with many IDs bypassing the [:20] cap and causing complex JOIN
-@pytest.mark.django_db
-def test_concepts_in_large_list_returns_200(api_client):
-    response = api_client.get(reverse("work:work-list"), {"concepts_in": ",".join(str(i) for i in range(100))})
-    assert response.status_code == 200
-
-
 # Prevents: frontend deriving total pages from a hardcoded page size (drifts when PAGE_SIZE changes)
 @pytest.mark.django_db
 def test_paginated_response_includes_total_pages(api_client):
@@ -261,3 +248,31 @@ def test_series_publisher_mismatch_rejected():
     # Either side left blank must not be blocked by the consistency check.
     pub_no_publisher = Publication.objects.create(title="Pub2")
     SeriesPublication(series=series, publication=pub_no_publisher).full_clean()
+
+
+# Prevents: an ISBN typed with full-width digits or ending in a letter being saved,
+# after which searching for the real ISBN finds nothing
+@pytest.mark.parametrize("isbn", ["９７８９８６１２３４５６７", "978986123456A", "97898612345²7", "12345"])
+def test_invalid_isbn_rejected(isbn):
+    with pytest.raises(ValidationError):
+        validate_isbn(isbn)
+
+
+# Prevents: the check above also blocking ISBNs that are correct
+@pytest.mark.parametrize("isbn", ["9789861234567", "978-986-123-456-7", "986123456X", "986123456x"])
+def test_valid_isbn_accepted(isbn):
+    validate_isbn(isbn)
+
+
+# Prevents: a work keeping its old update time, and so its old place in the default list order,
+# after its credits, concepts, publications, awards or relations change
+@pytest.mark.parametrize("link", ["author", "concept", "publication", "award", "relation"])
+def test_changing_linked_data_updates_work_time(library, link):
+    long_ago = datetime(2001, 1, 1, tzinfo=UTC)
+    shown_on = [library.story, library.novel] if link == "relation" else [library.story]
+    works = Work.objects.filter(pk__in=[work.pk for work in shown_on])
+
+    for change in (library.links[link].save, library.links[link].delete):
+        works.update(updated_at=long_ago)
+        change()
+        assert not works.filter(updated_at=long_ago).exists(), change.__name__

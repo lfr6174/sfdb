@@ -32,7 +32,7 @@ class AgentMinimalSerializer(serializers.ModelSerializer):
 class CycleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cycle
-        fields = ["id", "title", "note", "created_at", "updated_at"]
+        fields = ["id", "title"]
 
 
 class WorkAgentSerializer(serializers.ModelSerializer):

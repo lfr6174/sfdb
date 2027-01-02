@@ -3,19 +3,22 @@ from rest_framework import filters
 
 
 class LimitedSearchFilter(filters.SearchFilter):
-    """SearchFilter that truncates terms to 200 chars before they reach the DB.
+    """SearchFilter that keeps at most 8 terms of 200 chars each.
 
     A search term longer than ~200 chars gives no useful results but generates
     a wide LIKE '%...%' scan across joined tables. Truncating is cheaper than
     rejecting: the client gets a valid (empty) response instead of a 400.
+    Each term also adds its own condition, so a pasted paragraph would build a
+    query the DB refuses to run.
     """
 
     MAX_TERM_LENGTH = 200
+    MAX_TERMS = 8
 
     def get_search_terms(self, request):
         terms = super().get_search_terms(request)
         if terms:
-            return [term[: self.MAX_TERM_LENGTH] for term in terms]
+            return [term[: self.MAX_TERM_LENGTH] for term in terms[: self.MAX_TERMS]]
         return terms
 
 

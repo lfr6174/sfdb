@@ -4,6 +4,7 @@ from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.core.filters import LimitedSearchFilter
 from apps.work.models import WorkConcept
 from apps.work.services import get_byline
 
@@ -17,7 +18,7 @@ class ConceptViewSet(viewsets.ReadOnlyModelViewSet):
 
     lookup_field = "slug"
 
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [DjangoFilterBackend, LimitedSearchFilter, filters.OrderingFilter]
     filterset_fields = ["category"]
     search_fields = ["name", "aliases__name"]
     ordering_fields = ["name", "created_at", "updated_at", "works_count"]

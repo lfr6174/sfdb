@@ -20,7 +20,8 @@ class AgentViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         qs = super().get_queryset()
         qs = qs.prefetch_related("aliases", "links")
-        role = self.request.query_params.get("role")
+        # PostgreSQL raises an error on NUL characters.
+        role = self.request.query_params.get("role", "").replace("\0", "")
         if role:
             qs = qs.filter(agents_with_role(role))
         return qs

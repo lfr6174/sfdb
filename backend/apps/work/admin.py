@@ -101,6 +101,8 @@ class PartialDateField(forms.MultiValueField):
     def compress(self, data_list):
         y, m, d = [v or None for v in (data_list or ["", "", ""])]
         if not y:
+            if m or d:
+                raise forms.ValidationError("填寫月或日時，年份不能空白。")
             return None
         if d and not m:
             raise forms.ValidationError("填寫日時，月份不能空白。")
@@ -110,17 +112,6 @@ class PartialDateField(forms.MultiValueField):
             raise forms.ValidationError(f"日期無效：{e}") from e
         precision = "day" if d else "month" if m else "year"
         return (date, precision)
-
-
-def _format_partial_date(date_val, precision):
-    """Format a partial date for display in list_display."""
-    if not date_val:
-        return "-"
-    if precision == "day":
-        return date_val.strftime("%Y-%m-%d")
-    if precision == "month":
-        return date_val.strftime("%Y-%m")
-    return str(date_val.year)
 
 
 class WorkForm(forms.ModelForm):
@@ -324,14 +315,23 @@ class WorkCatalogueInlineForCatalogue(TabularInline):
     autocomplete_fields = ("work",)
     classes = ["collapse"]
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("catalogue", "work")
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # Scope the category dropdown to the catalogue currently being edited.
         if db_field.name == "category":
             catalogue_id = request.resolver_match.kwargs.get("object_id")
             kwargs["queryset"] = (
-                Category.objects.filter(catalogue_id=catalogue_id) if catalogue_id else Category.objects.none()
+                Category.objects.filter(catalogue_id=catalogue_id).select_related("catalogue")
+                if catalogue_id
+                else Category.objects.none()
             )
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+        field = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        if db_field.name == "category":
+            # Load the options once; otherwise every row runs the same query again.
+            field.choices = list(field.choices)
+        return field
 
 
 # --- Work admins ---
@@ -417,7 +417,7 @@ class WorkAdmin(RestrictedImportMixin, SimpleHistoryAdmin, ImportMixin, ModelAdm
     get_contributions_display.short_description = "作品創作者"
 
     def get_date_display(self, obj):
-        return _format_partial_date(obj.ori_date, obj.ori_date_precision)
+        return obj.partial_date_str or "-"
 
     get_date_display.short_description = "發表日期"
     get_date_display.admin_order_field = "ori_date"
@@ -469,7 +469,7 @@ class PublicationAdmin(RestrictedImportMixin, SimpleHistoryAdmin, ImportMixin, M
     get_series_display.short_description = "所屬叢書"
 
     def get_date_display(self, obj):
-        return _format_partial_date(obj.pub_date, obj.pub_date_precision)
+        return obj.partial_date_str or "-"
 
     get_date_display.short_description = "出版日期"
     get_date_display.admin_order_field = "pub_date"
